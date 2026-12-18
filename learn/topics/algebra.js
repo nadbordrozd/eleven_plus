@@ -158,6 +158,7 @@ export const pages = [
       h('The big idea'),
       p('An <b>equation</b> says that two things are equal, for example n + 15 = 24. <b>Solving</b> the equation means finding the number that n stands for. Here n must be 9, because 9 + 15 = 24.'),
       p('Think of an equation as a pair of balanced scales: the two sides weigh the same. If you take the same amount off both sides, or halve both sides, the scales still balance. So you may do anything to an equation, as long as you do the same to <b>both sides</b>.'),
+      figure({ type: 'balance', left: ['n', 15], right: [24] }, 'n + 15 = 24. Take 15 off both pans and the scales still balance: n = 24 − 15 = 9.'),
       key('Solving an equation', p('Get the letter on its own by doing the same thing to both sides. Undo each step with the <b>inverse</b> (opposite) operation: − undoes +, ÷ undoes ×, and the other way round (see [[ar_inverse_operations]]).')),
       h('One-step equations'),
       tbl([
@@ -187,6 +188,7 @@ export const pages = [
       ], 'n = 9'),
       h('Letters on both sides'),
       p('In 9n + 4 = 5n + 28 both sides have some n’s. Imagine each n is a bag with the same number of marbles inside. Take 5 bags off each side and the scales still balance, leaving n’s on one side only.'),
+      figure({ type: 'balance', left: ['n', 'n', 'n', 4], right: ['n', 10] }, '3n + 4 = n + 10. Take 1 bag off each pan: 2n + 4 = 10. Take 4 off each pan: 2n = 6, so n = 3.'),
       example('Example 4', 'Solve 9n + 4 = 5n + 28.', [
         'Subtract 5n from both sides: 4n + 4 = 28.',
         'Subtract 4 from both sides: 4n = 24.',

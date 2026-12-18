@@ -85,6 +85,18 @@ node -e "const {generators}=await import('./app.js');console.log(JSON.stringify(
 `shaded` is a count from the left or a list of part indexes, `widths` gives parts different relative sizes, `length`
 shortens a bar to compare amounts, `name` labels it on the left and `total` puts a bracket and label above it.
 
+Other specs with no question generator to copy from:
+
+- Curved solids: `{ type: 'solid', kind: 'cylinder' | 'cone' | 'sphere' | 'hemisphere', labels: { radius, diameter, height } }`
+  (every label is optional text such as `'4 cm'`).
+- A box with no lid: add `open: true` to a `cuboid` spec.
+- Balance scales: `{ type: 'balance', left: ['n', 'n', 4], right: ['n', 10], tilt: 0 }`. A string is a bag labelled
+  with that letter and a number is a weight. `tilt` is -1 when the left pan is lower, 1 when the right pan is lower.
+- A calendar month: `{ type: 'calendar', month: 'May', firstDay: 3, days: 31, circled: [6, 29], shaded: [] }`, where
+  `firstDay` is 0 for Monday up to 6 for Sunday.
+- A compass: `{ type: 'compass', arcs: [{ from: 90, to: 0, label: '90°' }] }`, with angles in degrees anticlockwise
+  from east (so 90 is north).
+
 Diagrams must match the text and numbers exactly. Check them with the preview tool.
 
 ## Checking

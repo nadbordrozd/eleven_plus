@@ -68,7 +68,7 @@ for (const page of checked) {
     try { renderWorking(JSON.parse(decode(json))); } catch (error) { fail(id, `written method failed: ${error.message}`); }
   }
   const words = text.split(/\s+/).filter(Boolean).length;
-  if (words < 150 || words > 1400) warn(id, `${words} words (aim for 200–1000)`);
+  if (words < 150 || words > 1000) warn(id, `${words} words including tables (aim for 250–800 words of text)`);
   const examples = (body.match(/class="t-example"/g) || []).length;
   if (examples < 2) warn(id, `${examples} worked example(s); aim for 2–4`);
   for (const skillId of page.skills || []) if (SKILL[skillId] && !Object.values(generators).some((generator) => generator.skillId === skillId)) warn(id, `skill ${skillId} has no questions, so there is nothing to try`);

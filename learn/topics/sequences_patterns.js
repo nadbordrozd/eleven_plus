@@ -43,15 +43,6 @@ export const pages = [
         '<b>Multiply or divide by the same number</b>: 3, 6, 12, 24, … doubles each time. Try this when the gaps grow very fast.',
         '<b>Add the two terms before</b>: 4, 1, 5, 6, 11, … (4 + 1 = 5, 1 + 5 = 6, 5 + 6 = 11).',
       ])),
-      h('Method'),
-      steps([
-        'Write the gap between each pair of neighbours underneath, with + or −.',
-        'If the gaps are all the same, keep adding (or taking away) that number.',
-        'If the gaps change, look for a pattern in the gaps themselves and continue it.',
-        'If the gaps grow quickly, divide each term by the one before to see whether you are multiplying by the same number each time.',
-        'Otherwise, check whether each term is the total of the two before it.',
-        'Check your rule works for <b>every</b> term you are given, not just the first two.',
-      ]),
       example('Example 1', 'What is the next number: 61, 54, 47, 40, 33?', [
         'Gaps: −7, −7, −7, −7. The sequence goes down by 7 each time.',
         '33 − 7 = <b>26</b>.',
@@ -99,7 +90,6 @@ export const pages = [
     body: [
       h('The big idea'),
       p('Think of a row of lights that goes red, red, blue, green, red, red, blue, green, … The same group of four keeps coming back. That group is the <b>repeating block</b> (or <b>cycle</b>), and the number of things in it is the <b>cycle length</b>, here 4.'),
-      p('Once you know the block, you never need to draw the whole row. Every question can be answered by thinking about one block.'),
       key('What is in position N?', p('Divide N by the cycle length. The <b>remainder</b> tells you how far into the block you are.') + list([
         'Remainder 1 → the 1st thing in the block, remainder 2 → the 2nd, and so on.',
         'Remainder 0 → the <b>last</b> thing in the block (a block has just finished).',
@@ -110,14 +100,14 @@ export const pages = [
         '60 ÷ 5 = 12 remainder 0. Exactly 12 blocks end at balloon 60, so it is the last colour in the block: <b>blue</b>.',
       ], 'yellow; blue'),
       h('Fractions of a repeating pattern'),
-      p('If a pattern is made of whole blocks, each colour takes up the same fraction of the whole pattern as it does of one block. This is because every block is the same.'),
+      p('If a pattern is made of whole blocks, each colour takes up the same fraction of the whole pattern as it does of one block.'),
       display('fraction that are blue = ' + frac('blues in one block', 'cycle length')),
       example('Example 2', 'Lights are put in a line in the pattern red, red, blue, green. (a) What fraction of the lights are red? (b) If there are 28 lights, how many are red?', [
         '(a) One block has 4 lights and 2 of them are red: ' + frac(2, 4) + ', which simplifies to <b>' + frac(1, 2) + '</b>. See [[frac_compare_equivalence|simplifying fractions]].',
         '(b) 28 ÷ 4 = 7 blocks. Each block has 2 reds, so 7 × 2 = <b>14</b> red lights. (Check: ' + frac(1, 2) + ' of 28 is 14. ✓)',
       ], '(a) ' + frac(1, 2) + ' (b) 14'),
       h('Number grids'),
-      p('Some questions put a sequence into a grid, filling each row from left to right before starting the next. The grid is a repeating pattern too: each row holds the same number of terms, so the column pattern repeats.'),
+      p('Some questions put a sequence into a grid, filling each row from left to right before starting the next. Each row holds the same number of terms, so the grid is a repeating pattern too.'),
       steps([
         'Work out how many steps the number is after the first number: (number − first number) ÷ the gap.',
         'Divide that by how many numbers fit in a row. The answer (the quotient) is how many rows are already full.',
@@ -128,23 +118,20 @@ export const pages = [
         'Each row holds 7 numbers: 74 ÷ 7 = 10 remainder 4. So 10 rows are full.',
         '299 is in row 11, and it is 4 + 1 = 5th along the row: A, B, C, D, <b>E</b>.',
       ], 'Row 11, column E', { visual: { type: 'table', headers: letters(7), rows: gridRows(3, 4, 7, 3) } }),
-      p('Check with a number you can see: 27 is (27 − 3) ÷ 4 = 6 steps after 3. 6 ÷ 7 = 0 remainder 6, so row 1, 7th along, column G. ✓'),
       p('In some grids the rows <b>take turns</b>: row 1 runs left to right, row 2 right to left, and so on. Find the row and the place along it in the same way, but in an even-numbered row count the place from the <b>right</b>.'),
       example('Example 4', 'This grid has rows that take turns. Which column is 45 in?', [
         'The numbers go up in 1s from 1, so 45 is 45 − 1 = 44 steps after 1.',
         '44 ÷ 6 = 7 remainder 2. 7 rows are full, so 45 is in row 8, and it is the 3rd number along that row.',
         'Row 8 is even, so it runs right to left. Count 3 from the right: F, E, <b>D</b>.',
       ], 'Column D', { visual: { type: 'table', headers: letters(6), rows: gridRows(1, 1, 6, 3, true) } }),
-      p('You can also go the other way and find which number sits in a given row and column. Count the steps from the first number to that square, then multiply by the gap.'),
+      p('To go the other way, count the steps from the first number to the square, then multiply by the gap.'),
       example('Example 5', 'In the grid from Example 3 (starting at 3, going up in 4s, 7 numbers in a row), which number is in row 25, column C?', [
         'Before row 25 there are 24 full rows: 24 × 7 = 168 steps.',
         'Column C is the 3rd place, which is 2 more steps: 168 + 2 = 170 steps after the first number.',
         'Each step adds 4: 3 + 170 × 4 = 3 + 680 = <b>683</b>.',
-        'Check: (683 − 3) ÷ 4 = 170, and 170 ÷ 7 = 24 remainder 2, so row 25, 3rd along. ✓',
       ], '683'),
-      p('In a grid whose rows take turns, remember that an even row is filled from the right. In the grid from Example 4, column B in row 8 is the 5th number along that row (F, E, D, C, B), so it is 7 × 6 + 4 = 46 steps after 1: the number 47.'),
       h('Tile patterns'),
-      p('A tiled floor can repeat in two directions: across and down. To fill a gap, find how many columns pass before the pattern repeats across, and how many rows before it repeats down. Then copy the tiles from a matching place that is not hidden.'),
+      p('A tiled floor can repeat across and down. Find how many columns pass before the pattern repeats across, and how many rows before it repeats down. Then copy the tiles from a matching place you can see.'),
       example('Example 6', 'Some tiles are missing from this repeating floor. Which piece fills the gap?', [
         'Across, the pattern repeats every 3 columns: the top row goes black, white, striped, black, white, striped, … Down, it repeats every 2 rows.',
         'So the gap must look exactly like the tiles 3 columns to its left, in the same two rows.',
@@ -152,7 +139,6 @@ export const pages = [
       ], 'C', { visual: tileVisual }),
       mistake('using the remainder as the position when it is 0. A remainder of 0 means "the end of a block", so it is the <b>last</b> item, not the first.'),
       mistake('counting the whole blocks as the row number in a grid. If 10 rows are full, the number is in row <b>11</b>.'),
-      note('test your method on a small position you can see. If the block has 5 colours, position 7 should be the 2nd colour: 7 ÷ 5 = 1 remainder 2. ✓'),
     ].join(''),
   },
   {

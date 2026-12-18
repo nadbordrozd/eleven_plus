@@ -493,6 +493,43 @@ function showNextQuestion() {
   next.hidden = true;
   next.textContent = 'Next question →';
   returnTopicAfterAnswer = null;
+  fitQuestionLayout(document.querySelector('#practice-view .question-card'));
+}
+
+/**
+ * Picks a layout so a question fits on one landscape tablet screen: short answers sit
+ * in one row, and a tall diagram goes beside the answers rather than above them.
+ * The CSS only uses the side-by-side layout on wide screens.
+ */
+function fitQuestionLayout(card) {
+  const visual = card.querySelector('.question-visual');
+  const options = card.querySelector('.answer-options');
+  const longest = Math.max(0, ...[...options.children].map((button) => button.lastElementChild.textContent.length));
+  options.dataset.size = longest <= 14 ? 'short' : longest <= 32 ? 'medium' : 'long';
+  let beside = false;
+  if (!visual.hidden) {
+    const svg = cropVisual(visual), box = svg?.viewBox?.baseVal;
+    beside = box?.width ? box.width / box.height < 3 : visual.scrollHeight > 240;
+  }
+  card.classList.toggle('visual-beside', beside);
+}
+
+/**
+ * Renderers draw into a fixed box; trim it to the drawing so a small diagram does not
+ * bring a band of empty space with it, and stop it growing much past its drawn size.
+ */
+function cropVisual(visual) {
+  const svg = visual.childElementCount === 1 && visual.firstElementChild.tagName.toLowerCase() === 'svg' ? visual.firstElementChild : null;
+  if (!svg?.getBBox) return svg;
+  try {
+    const box = svg.getBBox(), view = svg.viewBox.baseVal, pad = 14;
+    if (!box.width || !box.height || !view?.width) return svg;
+    const x = Math.max(view.x, box.x - pad), y = Math.max(view.y, box.y - pad);
+    const width = Math.min(view.x + view.width, box.x + box.width + pad) - x, height = Math.min(view.y + view.height, box.y + box.height + pad) - y;
+    svg.setAttribute('viewBox', `${x} ${y} ${width} ${height}`);
+    svg.style.maxWidth = `${Math.round(width * 1.3)}px`;
+  } catch { /* not laid out */ }
+  return svg;
 }
 
 function renderQuestionVisual(visual) {
@@ -531,6 +568,7 @@ function markAnswer(optionId, { skipped = false } = {}) {
       ...currentQuestion.visual,
       symmetryAxes: currentQuestion.visual.answerSymmetryAxes,
     });
+    cropVisual(document.querySelector('#question-visual'));
   }
   const feedback = document.querySelector('#feedback');
   feedback.hidden = false;
@@ -629,6 +667,7 @@ function showDiagnosticQuestion() {
   document.querySelector('#diagnostic-solution').hidden = true;
   document.querySelector('#diagnostic-skip-question').hidden = false;
   document.querySelector('#diagnostic-next-question').hidden = true;
+  fitQuestionLayout(document.querySelector('#diagnostic-question-card'));
 }
 
 function answerDiagnosticQuestion(optionId) {
@@ -644,7 +683,10 @@ function answerDiagnosticQuestion(optionId) {
     if (id === session.question.answer) button.classList.add('correct');
     else if (id === optionId) button.classList.add('wrong');
   });
-  if (session.question.visual?.answerSymmetryAxes) renderVisual(document.querySelector('#diagnostic-question-visual'), { ...session.question.visual, symmetryAxes: session.question.visual.answerSymmetryAxes }, formatNumber);
+  if (session.question.visual?.answerSymmetryAxes) {
+    renderVisual(document.querySelector('#diagnostic-question-visual'), { ...session.question.visual, symmetryAxes: session.question.visual.answerSymmetryAxes }, formatNumber);
+    cropVisual(document.querySelector('#diagnostic-question-visual'));
+  }
   const completed = progressFor(skill.id).points >= COMPLETION_POINTS;
   session.needsConfirmation = !session.confirming && (completed ? !correct : correct);
   const suggestedEvaluation = correct ? 'known' : 'todo';
@@ -657,7 +699,7 @@ function answerDiagnosticQuestion(optionId) {
   playSound(correct ? 'correct' : 'wrong');
   const outcome = session.needsConfirmation
     ? 'Let’s try one more question on this skill before updating your plan.'
-    : `We have marked this skill ${correct ? 'Confident' : 'Needs practice'}; you can change that assessment above.`;
+    : `We have marked this skill ${correct ? 'Confident' : 'Needs practice'}; you can change that assessment below.`;
   const correctText = session.question.options.find((option) => option.id === session.question.answer)?.text;
   feedback.textContent = `${correct ? 'Correct.' : `Not quite. The answer is ${session.question.answer}: ${correctText}.`} ${outcome}`;
   renderSolution(document.querySelector('#diagnostic-solution'), session.question, { open: !correct });

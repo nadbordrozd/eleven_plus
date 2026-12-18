@@ -100,6 +100,7 @@ const unitVector=([ax,ay],[bx,by])=>{const dx=bx-ax,dy=by-ay,length=Math.hypot(d
 const signedArea=points=>points.reduce((sum,[x,y],index)=>{const [nextX,nextY]=points[(index+1)%points.length];return sum+x*nextY-nextX*y;},0)/2;
 const edgeNormal=(points,index)=>{const [ux,uy]=unitVector(points[index],points[(index+1)%points.length]),sign=signedArea(points)>=0?1:-1;return [uy*sign,-ux*sign];};
 const minusSign=value=>String(value).replace('-','−');
+let clipCount=0;
 
 function labelBeside(svg,p,q,value,[nx,ny],{gap=9,size=16,...extra}={}){
   const halfWidth=String(value).length*size*.29,offset=gap+Math.abs(nx)*halfWidth+Math.abs(ny)*size*.42;
@@ -395,6 +396,14 @@ function renderCircle(container,visual,format){
 function renderCuboid(container,visual,format){
   const dimensions=visual.dimensions||{length:5,height:3,depth:2},depthValue=dimensions.depth??dimensions.width,scale=Math.min(400/(dimensions.length+.62*depthValue),250/(dimensions.height+.42*depthValue)),frontWidth=dimensions.length*scale,frontHeight=dimensions.height*scale,dx=.62*depthValue*scale,dy=-.42*depthValue*scale,left=(620-frontWidth-dx)/2,top=(370-frontHeight+dy)/2-dy,front=[[left,top],[left+frontWidth,top],[left+frontWidth,top+frontHeight],[left,top+frontHeight]],back=front.map(([x,y])=>[x+dx,y+dy]),svg=makeSvg(visual.label||'Cuboid diagram','0 0 620 380');
   for(const end of [back[0],back[2],front[3]])svg.append(line(...back[3],...end,{'stroke-width':2,'stroke-dasharray':'7 6',stroke:MUTED}));
+  if(visual.open){
+    // No lid: shade the opening and show the inside corner and floor edges through it.
+    const opening=[front[0],front[1],back[1],back[0]],clip=`open-top-${++clipCount}`,inside=svgNode('g',{'clip-path':`url(#${clip})`});
+    const defs=svgNode('defs'),clipPath=svgNode('clipPath',{id:clip});
+    clipPath.append(svgNode('polygon',{points:pointList(opening)}));defs.append(clipPath);
+    inside.append(svgNode('polygon',{points:pointList([back[0],back[1],back[2],back[3]]),fill:'#d6dcea'}),svgNode('polygon',{points:pointList([front[0],back[0],back[3],front[3]]),fill:'#b7c1d8'}),line(...back[0],...back[3],{stroke:MUTED,'stroke-width':2}));
+    svg.append(defs,inside);
+  }
   svg.append(svgNode('polygon',{points:pointList(front),fill:'rgba(52,87,213,.08)',stroke:INK,'stroke-width':3,'stroke-linejoin':'round'}),svgNode('polyline',{points:pointList([front[0],back[0],back[1],back[2],front[2]]),fill:'none',stroke:INK,'stroke-width':3,'stroke-linejoin':'round'}),line(front[1][0],front[1][1],back[1][0],back[1][1]));
   if(visual.dimensions&&!visual.hideLabels){
     const labelFor=(key,value)=>visual.labelText?.[key]??`${format(value)} cm`,[ux,uy]=unitVector(front[2],back[2]);
@@ -510,9 +519,48 @@ function renderSolid(container,visual){
   }else if(visual.kind==='triangular_pyramid'){
     const apex=[295,40],[a,b,c]=[[125,285],[465,285],[335,195]];
     solid([[apex,a,b]],[[a,b],[apex,a],[apex,b]],[[a,c],[b,c],[apex,c]]);
+  }else if(CURVED_SOLIDS[visual.kind]){
+    CURVED_SOLIDS[visual.kind](svg,visual.labels||{});
   }
   container.append(svg);
 }
+
+// Curved solids. An ellipse's front half is drawn solid and its back half dashed, like hidden edges.
+const FILL='rgba(52,87,213,.09)',TOP_FILL='rgba(52,87,213,.17)';
+const halfEllipse=(cx,cy,rx,ry,front,extra={})=>svgNode('path',{d:`M ${cx-rx} ${cy} A ${rx} ${ry} 0 0 ${front?0:1} ${cx+rx} ${cy}`,fill:'none',stroke:front?INK:MUTED,'stroke-width':front?3:2,...(front?{}:{'stroke-dasharray':'7 6'}),...extra});
+const solidLabel=(svg,x,y,value,anchor='middle')=>svg.append(text(x,y,value,{'font-size':17,'font-weight':750,'text-anchor':anchor,...HALO}));
+function radiusLine(svg,cx,cy,toX,label,above=true){
+  svg.append(line(cx,cy,toX,cy,{stroke:ACCENT,'stroke-width':2.5}),svgNode('circle',{cx,cy,r:4,fill:ACCENT}));
+  if(label)solidLabel(svg,(cx+toX)/2,cy+(above?-10:24),label);
+}
+const CURVED_SOLIDS={
+  cylinder(svg,labels){
+    const cx=310,rx=115,ry=30,top=62,bottom=292;
+    svg.append(svgNode('path',{d:`M ${cx-rx} ${top} L ${cx-rx} ${bottom} A ${rx} ${ry} 0 0 0 ${cx+rx} ${bottom} L ${cx+rx} ${top} Z`,fill:FILL}));
+    svg.append(halfEllipse(cx,bottom,rx,ry,false),halfEllipse(cx,bottom,rx,ry,true),line(cx-rx,top,cx-rx,bottom),line(cx+rx,top,cx+rx,bottom));
+    svg.append(svgNode('ellipse',{cx,cy:top,rx,ry,fill:TOP_FILL,stroke:INK,'stroke-width':3}));
+    if(labels.radius)radiusLine(svg,cx,top,cx+rx,labels.radius);
+    if(labels.diameter){svg.append(line(cx-rx,top,cx+rx,top,{stroke:ACCENT,'stroke-width':2.5}));solidLabel(svg,cx,top-10,labels.diameter);}
+    if(labels.height)solidLabel(svg,cx+rx+14,(top+bottom)/2+6,labels.height,'start');
+  },
+  cone(svg,labels){
+    const cx=310,apexY=36,base=296,rx=128,ry=32,h=base-apexY,y0=-ry*ry/h,x0=rx*Math.sqrt(1-(y0*y0)/(ry*ry)),left=[cx-x0,base+y0],right=[cx+x0,base+y0];
+    svg.append(svgNode('path',{d:`M ${cx} ${apexY} L ${left[0]} ${left[1]} A ${rx} ${ry} 0 0 0 ${right[0]} ${right[1]} Z`,fill:FILL}));
+    svg.append(halfEllipse(cx,base,rx,ry,false),halfEllipse(cx,base,rx,ry,true),line(cx,apexY,...left),line(cx,apexY,...right));
+    if(labels.height){svg.append(line(cx,apexY,cx,base,{stroke:ACCENT,'stroke-width':2,'stroke-dasharray':'6 5'}));solidLabel(svg,cx+10,(apexY+base)/2+20,labels.height,'start');}
+    if(labels.radius)radiusLine(svg,cx,base,cx+rx,labels.radius,false);
+  },
+  sphere(svg,labels){
+    const cx=310,cy=178,r=140,ry=34;
+    svg.append(svgNode('circle',{cx,cy,r,fill:FILL,stroke:INK,'stroke-width':3}),halfEllipse(cx,cy,r,ry,false),halfEllipse(cx,cy,r,ry,true,{'stroke-width':2}));
+    if(labels.radius)radiusLine(svg,cx,cy,cx+r,labels.radius);
+  },
+  hemisphere(svg,labels){
+    const cx=310,cy=118,r=150,ry=36;
+    svg.append(svgNode('path',{d:`M ${cx-r} ${cy} A ${r} ${r} 0 0 0 ${cx+r} ${cy} Z`,fill:FILL,stroke:INK,'stroke-width':3}),svgNode('ellipse',{cx,cy,rx:r,ry,fill:TOP_FILL,stroke:INK,'stroke-width':3}));
+    if(labels.radius)radiusLine(svg,cx,cy,cx+r,labels.radius);
+  },
+};
 
 function renderScaleRoute(container,visual,format){
   const svg=makeSvg('A route drawn to scale','0 0 620 310'),points=visual.points||[[80,220],[210,90],[360,190],[530,70]];
@@ -560,7 +608,8 @@ export function renderVisual(container,visual,formatNumber){
   container.replaceChildren();
   if(!visual){container.hidden=true;return;}
   container.hidden=false;
-  const format=value=>formatNumber(Math.round((value+Number.EPSILON)*1000)/1000);
+  // Diagrams show negative numbers with a true minus sign, which is easier to read than a hyphen.
+  const format=value=>minusSign(formatNumber(Math.round((value+Number.EPSILON)*1000)/1000));
   const renderer=rendererFor(visual.type);
   if(!renderer){container.hidden=true;return;}
   renderer(container,visual,format);

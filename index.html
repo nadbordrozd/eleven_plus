@@ -78,8 +78,8 @@
     </main>
 
     <main id="diagnostic-view" class="practice-view" hidden>
-      <button id="diagnostic-exit-button" class="back-button" type="button">← Exit assessment</button>
       <section class="practice-shell diagnostic-shell" data-difficulty="hard">
+        <button id="diagnostic-exit-button" class="back-button" type="button">← Exit assessment</button>
         <div class="diagnostic-test-header">
           <div>
             <p class="eyebrow">Topic assessment</p>
@@ -95,20 +95,24 @@
         <div id="diagnostic-question-card" class="question-card">
           <p id="diagnostic-skill-name" class="question-label"></p>
           <h2 id="diagnostic-question-prompt"></h2>
-          <div id="diagnostic-question-visual" class="question-visual" hidden></div>
-          <div id="diagnostic-answer-options" class="answer-options"></div>
+          <div class="question-body">
+            <div id="diagnostic-question-visual" class="question-visual" hidden></div>
+            <div class="answer-panel">
+              <div id="diagnostic-answer-options" class="answer-options"></div>
+              <div id="diagnostic-feedback" class="feedback" role="status" aria-live="polite" hidden></div>
+              <div class="diagnostic-question-actions">
+                <button id="diagnostic-skip-question" class="secondary-button" type="button">Skip question</button>
+                <button id="diagnostic-next-question" class="primary-button" type="button" hidden>Next question →</button>
+              </div>
+            </div>
+          </div>
           <fieldset class="diagnostic-evaluation">
             <legend>My assessment</legend>
             <label><input type="radio" name="diagnostic-evaluation" value="unmarked"> Not assessed</label>
             <label><input type="radio" name="diagnostic-evaluation" value="todo"> Needs practice</label>
             <label><input type="radio" name="diagnostic-evaluation" value="known"> Confident</label>
           </fieldset>
-          <div id="diagnostic-feedback" class="feedback" role="status" aria-live="polite" hidden></div>
           <div id="diagnostic-solution" hidden></div>
-          <div class="diagnostic-question-actions">
-            <button id="diagnostic-skip-question" class="secondary-button" type="button">Skip question</button>
-            <button id="diagnostic-next-question" class="primary-button" type="button" hidden>Next question →</button>
-          </div>
         </div>
         <div id="diagnostic-complete" class="diagnostic-complete" hidden>
           <p class="eyebrow">Skills check complete</p>
@@ -120,9 +124,9 @@
     </main>
 
     <main id="practice-view" class="practice-view" hidden>
-      <button id="back-button" class="back-button" type="button">← All exercises</button>
       <section class="practice-shell">
-        <div class="practice-meta">
+        <div class="practice-bar">
+          <button id="back-button" class="back-button" type="button">← All exercises</button>
           <div class="practice-context">
             <span id="practice-topic" class="topic-pill"></span>
             <span id="difficulty-indicator" class="difficulty-indicator" aria-label="Current difficulty">
@@ -131,25 +135,33 @@
           </div>
           <span id="practice-score"></span>
         </div>
-        <h1 id="practice-title"></h1>
-        <a id="practice-learn" class="practice-learn" href="#learn" hidden>📖 Learn this skill</a>
-        <div class="skill-progress" aria-label="Skill completion progress">
-          <div class="skill-progress-label">
-            <strong>Skill progress</strong>
-            <span id="practice-points">0 / 100 points</span>
+        <div class="practice-heading">
+          <div class="practice-title-block">
+            <h1 id="practice-title"></h1>
+            <a id="practice-learn" class="practice-learn" href="#learn" hidden>📖 Learn this skill</a>
           </div>
-          <div class="skill-progress-track">
-            <span id="practice-progress-bar"></span>
+          <div class="skill-progress" aria-label="Skill completion progress">
+            <div class="skill-progress-label">
+              <strong>Skill progress</strong>
+              <span id="practice-points">0 / 100 points</span>
+            </div>
+            <div class="skill-progress-track">
+              <span id="practice-progress-bar"></span>
+            </div>
           </div>
         </div>
         <div class="question-card">
           <p class="question-label">Choose one answer</p>
           <h2 id="question-prompt"></h2>
-          <div id="question-visual" class="question-visual" hidden></div>
-          <div id="answer-options" class="answer-options"></div>
-          <div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div>
+          <div class="question-body">
+            <div id="question-visual" class="question-visual" hidden></div>
+            <div class="answer-panel">
+              <div id="answer-options" class="answer-options"></div>
+              <div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div>
+              <button id="next-button" class="primary-button" type="button" hidden>Next question →</button>
+            </div>
+          </div>
           <div id="solution" hidden></div>
-          <button id="next-button" class="primary-button" type="button" hidden>Next question →</button>
         </div>
       </section>
     </main>

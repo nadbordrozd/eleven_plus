@@ -471,7 +471,7 @@ export const pages = [
         '29 − 6 = 23 days later.',
         '23 = 3 weeks and 2 days. After 3 weeks it is Tuesday again.',
         'Count on 2 days: Wednesday, <b>Thursday</b>.',
-      ], 'Thursday'),
+      ], 'Thursday', { visual: { type: 'calendar', month: 'May', firstDay: 3, days: 31, circled: [6, 29] } }),
       example('Example 3', '21 September is a Monday. What day of the week is 9 October?', [
         'September has 30 days, so from 21 September to 30 September is 9 days.',
         'Then 9 more days into October: 9 + 9 = 18 days.',

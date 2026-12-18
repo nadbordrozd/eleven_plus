@@ -502,8 +502,15 @@ export const pages = [
         'Each end is a hexagon, so <i>n</i> = 6.',
         'Faces: 6 + 2 = 8. Edges: 3 × 6 = 18. Vertices: 2 × 6 = 12.',
       ], '8 faces, 18 edges, 12 vertices'),
+      h('Curved solids'),
+      p('A cylinder, a cone and a sphere have <b>curved surfaces</b>. Questions about them usually count <b>flat faces</b> and <b>curved surfaces</b> separately. Where a curved surface meets a flat face there is a curved edge.'),
+      columns(
+        figure({ type: 'solid', kind: 'cylinder', label: 'Cylinder' }, 'Cylinder: 2 flat faces, 1 curved surface, 2 curved edges, no vertices.'),
+        figure({ type: 'solid', kind: 'cone', label: 'Cone' }, 'Cone: 1 flat face, 1 curved surface, 1 curved edge and 1 vertex at the point.'),
+        figure({ type: 'solid', kind: 'sphere', label: 'Sphere' }, 'Sphere: 1 curved surface and no edges or vertices.'),
+      ),
       mistake('forgetting the hidden parts. A drawing of a cube shows only 3 faces and 7 vertices, but a cube has 6 faces and 8 vertices.'),
-      note('check your counts with this rule, which works for all these solids: faces + vertices − edges = 2. For a triangular prism: 5 + 6 − 9 = 2. ✓'),
+      note('check your counts with this rule, which works for every solid with flat faces: faces + vertices − edges = 2. For a triangular prism: 5 + 6 − 9 = 2. ✓'),
     ].join(''),
   },
   {

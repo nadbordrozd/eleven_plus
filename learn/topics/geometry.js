@@ -110,14 +110,19 @@ const shapePages = [
         figure({ type: 'solid', kind: 'triangular_prism', label: 'Triangular prism' }, 'A triangular prism.'),
         figure({ type: 'solid', kind: 'square_pyramid', label: 'Square-based pyramid' }, 'A square-based pyramid.'),
       ),
+      columns(
+        figure({ type: 'solid', kind: 'cylinder', label: 'Cylinder' }, 'A cylinder.'),
+        figure({ type: 'solid', kind: 'cone', label: 'Cone' }, 'A cone.'),
+        figure({ type: 'solid', kind: 'sphere', label: 'Sphere' }, 'A sphere.'),
+      ),
       p('Dashed lines show hidden edges at the back. To count faces, edges and vertices, see [[geom_3d_shape_properties]].'),
       example('Example 1', 'Name this shape.', [
         'It has 4 sides, so it is a quadrilateral.',
-        'The marks show two pairs of equal sides: the two short sides meet at the top and the two long sides meet at the bottom. Each pair is next to each other.',
+        'The marks show two pairs of equal sides, and the sides in each pair are next to each other.',
         'No sides are parallel, so it cannot be a parallelogram or a rhombus.',
       ], 'kite', { visual: { type: 'shape', kind: 'kite', points: [[320, 47.5], [408.13, 113.59], [320, 282.5], [231.88, 113.59]], ticks: [{ edge: 0, count: 1 }, { edge: 3, count: 1 }, { edge: 1, count: 2 }, { edge: 2, count: 2 }] } }),
       h('Can three lengths make a triangle?'),
-      p('Can sticks of 3 cm, 4 cm and 10 cm be joined to make a triangle? Lay the 10 cm stick down and put the short sticks at its ends. Even pointing straight at each other, they only reach 3 + 4 = 7 cm, so they cannot meet.'),
+      p('Can sticks of 3 cm, 4 cm and 10 cm make a triangle? Put the short sticks at the ends of the 10 cm stick. Together they only reach 3 + 4 = 7 cm, so they cannot meet.'),
       key('The triangle rule', p('Three lengths make a triangle only if <b>the two shorter lengths add up to more than the longest</b>.') + p('If they add up to exactly the longest, the sticks lie flat in a straight line, and that is not a triangle.')),
       p('So when you know two sides, the third side must be longer than their <b>difference</b> and shorter than their <b>sum</b>.'),
       example('Example 2', 'Which set of lengths can make a triangle?<br>A: 3 cm, 5 cm, 9 cm<br>B: 4 cm, 6 cm, 10 cm<br>C: 4 cm, 6 cm, 9 cm', [
@@ -760,7 +765,7 @@ const shapePages = [
         'Front and back: 6 × 5 = 30 cm² each, so 60 cm².',
         'Two ends: 4 × 5 = 20 cm² each, so 40 cm².',
         'Total: 24 + 60 + 40 = <b>124 cm²</b>.',
-      ], '124 cm²', { visual: { type: 'cuboid', dimensions: { length: 6, depth: 4, height: 5 } } }),
+      ], '124 cm²', { visual: { type: 'cuboid', open: true, dimensions: { length: 6, depth: 4, height: 5 } } }),
       h('Working backwards'),
       example('Example 4', 'A cube has a surface area of 150 cm². How long is each edge?', [
         'One face: 150 ÷ 6 = 25 cm².',
